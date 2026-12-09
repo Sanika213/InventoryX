@@ -1,0 +1,9 @@
+Flask
+Flask-MySQLdb
+pandas
+numpy
+matplotlib
+openpyxl
+reportlab
+pytest
+python-dotenv

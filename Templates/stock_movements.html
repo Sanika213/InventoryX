@@ -1,0 +1,236 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Movement History | InventoryX</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .history-container {
+            padding: 25px;
+            width: 100%;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .history-header h1 {
+            color: #292342;
+        }
+
+        .refresh-btn {
+            padding: 10px 18px;
+            background: #392c68;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .history-table-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .history-table th {
+            background: #f1eff8;
+            color: #292342;
+        }
+
+        .stock-in {
+            color: green;
+            font-weight: bold;
+        }
+
+        .stock-out {
+            color: red;
+            font-weight: bold;
+        }
+
+        #message {
+            padding: 15px;
+            color: #555;
+        }
+
+        @media(max-width: 800px) {
+            .history-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <h2>InventoryX</h2>
+        <p>MAIN MENU</p>
+
+        <nav>
+            <a href="/">▦ Dashboard</a>
+            <a href="/products">▣ Products</a>
+            <a href="/suppliers">♙ Suppliers</a>
+            <a href="/purchases">⇧ Purchases</a>
+            <a href="/sales">⇩ Sales</a>
+            <a href="/reports">▤ Reports</a>
+            <a href="/stock-movements" class="active">⇄ Stock Movements</a>
+            <a href="/security">🛡 Security Scanner</a>
+        </nav>
+    </aside>
+
+    <main class="history-container">
+
+        <div class="history-header">
+            <div>
+                <h1>Stock Movement History</h1>
+                <p>Track all stock-in and stock-out transactions</p>
+            </div>
+
+            <div>
+                <button class="refresh-btn" onclick="loadMovements()">
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Movement</th>
+                        <th>Quantity</th>
+                        <th>Previous Stock</th>
+                        <th>New Stock</th>
+                        <th>Reference</th>
+                        <th>Date & Time</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody id="movementTableBody">
+                    <tr>
+                        <td colspan="9" id="message">Loading...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+async function loadMovements() {
+
+    const tbody = document.getElementById("movementTableBody");
+
+    tbody.innerHTML = `
+        <tr><td colspan="9">Loading movements...</td></tr>
+    `;
+
+    try {
+
+        const response = await fetch("/api/stock-movements/");
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(result.message || "Unable to load movements");
+        }
+
+        tbody.innerHTML = "";
+
+        if (!result.movements || result.movements.length === 0) {
+            tbody.innerHTML = `
+                <tr><td colspan="9">No stock movements found.</td></tr>
+            `;
+            return;
+        }
+
+        result.movements.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                item.id,
+                item.product_name,
+                item.movement_type,
+                item.quantity_change,
+                item.previous_stock,
+                item.new_stock,
+                `${item.reference_type || ""} #${item.reference_id || ""}`,
+                new Date(item.created_at).toLocaleString(),
+                item.notes || "-"
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "-";
+
+                if (index === 2) {
+                    cell.className =
+                        item.movement_type === "IN"
+                        ? "stock-in"
+                        : "stock-out";
+                }
+
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+
+        tbody.innerHTML = "";
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 9;
+        cell.textContent = "Error: " + error.message;
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadMovements);
+</script>
+
+</body>
+</html>
+```

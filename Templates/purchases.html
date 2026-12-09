@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchases | InventoryX</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .page-content {
+            padding: 30px;
+            width: 100%;
+        }
+
+        .purchase-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px #0000000d;
+        }
+
+        .purchase-form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .purchase-form label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .purchase-form input,
+        .purchase-form select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .purchase-form button,
+        .action-btn {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: #5145cd;
+        }
+
+        .purchase-form button {
+            align-self: end;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f5f4fb;
+        }
+
+        .edit-btn {
+            background: #e99a24;
+            margin-right: 5px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .message {
+            margin: 12px 0;
+            font-weight: 600;
+        }
+
+        @media(max-width: 800px) {
+            .purchase-form {
+                grid-template-columns: 1fr;
+            }
+
+            .page-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="logo">Inventory<span>X</span></div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <a href="/">▦ Dashboard</a>
+            <a href="/products">▣ Products</a>
+            <a href="/suppliers">♙ Suppliers</a>
+            <a href="/purchases" class="active">⇧ Purchases</a>
+            <a href="/sales">⇩ Sales</a>
+            <a href="/reports">▤ Reports</a>
+            <a href="/stock-movements">⇄ Stock Movements</a>
+            <a href="/security">🛡 Security Scanner</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Inventory Management</p>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <main class="page-content">
+
+        <h1>Purchase Management</h1>
+        <p>Manage purchases and monitor incoming stock.</p>
+
+        <section class="purchase-card">
+
+            <h2 id="formTitle">Add New Purchase</h2>
+
+            <form id="purchaseForm" class="purchase-form">
+
+                <div>
+                    <label>Product</label>
+                    <select id="product_id" required>
+                        <option value="">Select Product</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Supplier</label>
+                    <select id="supplier_id" required>
+                        <option value="">Select Supplier</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Quantity</label>
+                    <input type="number" id="quantity" min="1" required>
+                </div>
+
+                <div>
+                    <label>Total Amount (₹)</label>
+                    <input type="number" id="total_amount"
+                           min="0.01" step="0.01" required>
+                </div>
+
+                <div>
+                    <label>Expiry Date</label>
+                    <input type="date" id="expiry_date" required>
+                </div>
+
+                <button type="submit" id="submitBtn">
+                    Add Purchase
+                </button>
+
+                <button type="button" onclick="resetForm()"
+                        style="background:#777; align-self:end;">
+                    Clear
+                </button>
+
+            </form>
+
+            <p id="message" class="message"></p>
+
+        </section>
+
+        <section class="purchase-card">
+
+            <h2>Purchase History</h2>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Supplier</th>
+                            <th>Quantity</th>
+                            <th>Total Amount</th>
+                            <th>Purchase Date</th>
+                            <th>Expiry Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="purchaseTable">
+                        <tr>
+                            <td colspan="8">Loading purchases...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+
+const API = "/api/purchases/";
+
+let editingId = null;
+let purchases = [];
+
+
+async function loadDropdowns() {
+
+    try {
+
+        const [productRes, supplierRes] = await Promise.all([
+            fetch("/api/products/"),
+            fetch("/api/suppliers/")
+        ]);
+
+        const productData = await productRes.json();
+        const supplierData = await supplierRes.json();
+
+        const products = Array.isArray(productData)
+            ? productData
+            : (productData.products || []);
+
+        const suppliers = Array.isArray(supplierData)
+            ? supplierData
+            : (supplierData.suppliers || []);
+
+        document.getElementById("product_id").innerHTML =
+            '<option value="">Select Product</option>' +
+            products.map(p =>
+                `<option value="${p.id}">${escapeHTML(p.product_name)}</option>`
+            ).join("");
+
+        document.getElementById("supplier_id").innerHTML =
+            '<option value="">Select Supplier</option>' +
+            suppliers.map(s =>
+                `<option value="${s.id}">${escapeHTML(s.supplier_name)}</option>`
+            ).join("");
+
+    } catch (error) {
+
+        showMessage("Unable to load products or suppliers.", true);
+
+    }
+
+}
+
+
+async function loadPurchases() {
+
+    const tbody = document.getElementById("purchaseTable");
+
+    try {
+
+        const response = await fetch(API);
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load purchases");
+        }
+
+        purchases = data.purchases || [];
+
+        if (purchases.length === 0) {
+
+            tbody.innerHTML =
+                '<tr><td colspan="8">No purchases found.</td></tr>';
+
+            return;
+        }
+
+        tbody.innerHTML = purchases.map(p => `
+
+            <tr>
+                <td>${escapeHTML(p.id)}</td>
+                <td>${escapeHTML(p.product_name)}</td>
+                <td>${escapeHTML(p.supplier_name)}</td>
+                <td>${escapeHTML(p.quantity)}</td>
+                <td>₹${Number(p.total_amount || 0).toFixed(2)}</td>
+                <td>${formatDate(p.purchase_date)}</td>
+                <td>${formatDate(p.expiry_date)}</td>
+
+                <td>
+                    <button class="action-btn edit-btn"
+                        onclick="editPurchase(${Number(p.id)})">
+                        Edit
+                    </button>
+
+                    <button class="action-btn delete-btn"
+                        onclick="deletePurchase(${Number(p.id)})">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+
+        `).join("");
+
+    } catch (error) {
+
+        tbody.innerHTML =
+            `<tr><td colspan="8">${escapeHTML(error.message)}</td></tr>`;
+
+    }
+
+}
+
+
+document.getElementById("purchaseForm").addEventListener(
+    "submit",
+    async function(e) {
+
+        e.preventDefault();
+
+        const payload = {
+            product_id: Number(document.getElementById("product_id").value),
+            supplier_id: Number(document.getElementById("supplier_id").value),
+            quantity: Number(document.getElementById("quantity").value),
+            total_amount: Number(document.getElementById("total_amount").value),
+            expiry_date: document.getElementById("expiry_date").value
+        };
+
+        try {
+
+            const response = await fetch(
+                editingId ? API + editingId : API,
+                {
+                    method: editingId ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Purchase operation failed");
+            }
+
+            showMessage(data.message || "Purchase saved successfully.");
+
+            resetForm();
+
+            await loadPurchases();
+
+        } catch (error) {
+
+            showMessage(error.message, true);
+
+        }
+
+    }
+);
+
+
+async function editPurchase(id) {
+
+    try {
+
+        const response = await fetch(API + id);
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load purchase");
+        }
+
+        const p = data.purchase;
+
+        editingId = id;
+
+        document.getElementById("product_id").value = p.product_id;
+        document.getElementById("supplier_id").value = p.supplier_id;
+        document.getElementById("quantity").value = p.quantity;
+        document.getElementById("total_amount").value = p.total_amount;
+        document.getElementById("expiry_date").value =
+            String(p.expiry_date).slice(0, 10);
+
+        document.getElementById("formTitle").textContent = "Edit Purchase";
+
+        document.getElementById("submitBtn").textContent =
+            "Update Purchase";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+    }
+
+}
+
+
+async function deletePurchase(id) {
+
+    if (!confirm(
+        "Are you sure you want to delete this purchase? Stock will also be adjusted."
+    )) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(API + id, {
+            method: "DELETE"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to delete purchase");
+        }
+
+        showMessage(data.message || "Purchase deleted successfully.");
+
+        await loadPurchases();
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+    }
+
+}
+
+
+function resetForm() {
+
+    document.getElementById("purchaseForm").reset();
+
+    editingId = null;
+
+    document.getElementById("formTitle").textContent =
+        "Add New Purchase";
+
+    document.getElementById("submitBtn").textContent =
+        "Add Purchase";
+
+}
+
+
+function showMessage(message, isError = false) {
+
+    const el = document.getElementById("message");
+
+    el.textContent = message;
+
+    el.style.color = isError ? "#dc3545" : "#198754";
+
+}
+
+
+function formatDate(value) {
+
+    if (!value) return "-";
+
+    return String(value).slice(0, 10);
+
+}
+
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+}
+
+
+loadDropdowns().then(loadPurchases);
+
+</script>
+
+</body>
+</html>

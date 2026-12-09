@@ -1,0 +1,352 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InventoryX - Security Scanner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        .header {
+            background: #20243a;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        .header h2 {
+            margin-bottom: 6px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 100px);
+        }
+
+        aside {
+            width: 230px;
+            flex-shrink: 0;
+            background: #182238;
+            padding: 25px 15px;
+        }
+
+        aside h3 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        aside a {
+            display: block;
+            color: #dce3f1;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 7px;
+        }
+
+        aside a:hover,
+        aside a.active {
+            background: #4057a4;
+            color: white;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            margin-bottom: 18px;
+            color: #252b45;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 15px;
+            border: 1px solid #ccd1df;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            border: none;
+            background: #5546d8;
+            color: white;
+            border-radius: 7px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4032b5;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            display: none;
+            margin-top: 22px;
+            padding: 20px;
+            border-radius: 9px;
+            background: #f5f6fa;
+        }
+
+        .safe {
+            border-left: 5px solid #16a34a;
+        }
+
+        .danger {
+            border-left: 5px solid #dc2626;
+        }
+
+        .risk {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .low {
+            color: #16a34a;
+        }
+
+        .high {
+            color: #dc2626;
+        }
+
+        .issues {
+            margin: 12px 0 0 20px;
+        }
+
+        .issues li {
+            margin: 7px 0;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                display: block;
+            }
+
+            aside {
+                width: 100%;
+            }
+
+            .container {
+                margin: 15px auto;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h2>InventoryX</h2>
+    <p>Inventory Management System | Security Module</p>
+</header>
+
+<div class="layout">
+
+    <aside>
+        <h3>MAIN MENU</h3>
+
+        <a href="/">▦ Dashboard</a>
+        <a href="/products">▣ Products</a>
+        <a href="/suppliers">♙ Suppliers</a>
+        <a href="/purchases">⇧ Purchases</a>
+        <a href="/sales">⇩ Sales</a>
+        <a href="/reports">▤ Reports</a>
+        <a href="/stock-movements">⇄ Stock Movements</a>
+        <a href="/security" class="active">🛡 Security Scanner</a>
+    </aside>
+
+    <main class="container">
+
+        <div class="card">
+
+            <h3>AI Security Scanner</h3>
+
+            <p>
+                Scan user input to detect common SQL Injection,
+                XSS patterns and oversized inputs.
+            </p>
+
+            <br>
+
+            <label for="userInput">
+                <b>Enter Input to Scan</b>
+            </label>
+
+            <br><br>
+
+            <textarea
+                id="userInput"
+                placeholder="Enter text to scan..."
+            ></textarea>
+
+            <button id="scanButton" onclick="scanInput()">
+                Scan Input
+            </button>
+
+            <p id="errorMessage" class="error"></p>
+
+            <div id="resultBox" class="result">
+
+                <h3>Scan Result</h3>
+
+                <p id="scanStatus"></p>
+
+                <p class="risk" id="riskLevel"></p>
+
+                <h4>Detected Issues</h4>
+
+                <ul class="issues" id="issuesList"></ul>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<footer>
+    © 2026 InventoryX. All Rights Reserved.
+</footer>
+
+<script>
+    async function scanInput() {
+
+        const input = document.getElementById("userInput").value;
+        const button = document.getElementById("scanButton");
+        const resultBox = document.getElementById("resultBox");
+        const errorMessage = document.getElementById("errorMessage");
+
+        errorMessage.textContent = "";
+        resultBox.style.display = "none";
+
+        if (!input.trim()) {
+            errorMessage.textContent = "Please enter input to scan.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Scanning...";
+
+        try {
+
+            const response = await fetch("/api/security/scan", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    input: input
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Scan failed");
+            }
+
+            const result = data.scan_result;
+
+            resultBox.style.display = "block";
+
+            resultBox.className = "result " +
+                (result.safe ? "safe" : "danger");
+
+            document.getElementById("scanStatus").textContent =
+                result.safe
+                ? "✓ No suspicious pattern detected"
+                : "⚠ Suspicious pattern detected";
+
+            const riskElement = document.getElementById("riskLevel");
+
+            riskElement.textContent = "Risk Level: " + result.risk;
+
+            riskElement.className = "risk " +
+                (result.risk === "LOW" ? "low" : "high");
+
+            const issuesList = document.getElementById("issuesList");
+
+            issuesList.innerHTML = "";
+
+            if (result.issues.length === 0) {
+
+                const li = document.createElement("li");
+                li.textContent = "No issues detected.";
+
+                issuesList.appendChild(li);
+
+            } else {
+
+                result.issues.forEach(issue => {
+
+                    const li = document.createElement("li");
+                    li.textContent = issue;
+
+                    issuesList.appendChild(li);
+
+                });
+
+            }
+
+        } catch (error) {
+
+            errorMessage.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Scan Input";
+
+        }
+    }
+</script>
+
+</body>
+</html>
+```

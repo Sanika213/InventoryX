@@ -1,0 +1,693 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InventoryX - Reports</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #263238;
+        }
+
+        header {
+            background: #202b46;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        header h2 {
+            margin-bottom: 5px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 75px);
+        }
+
+        aside {
+            width: 220px;
+            flex-shrink: 0;
+            background: #182238;
+            padding: 25px 15px;
+        }
+
+        aside h3 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        aside a {
+            display: block;
+            color: #dce3f1;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 7px;
+        }
+
+        aside a:hover,
+        aside a.active {
+            background: #4057a4;
+            color: white;
+        }
+
+        main {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .heading {
+            margin-bottom: 22px;
+        }
+
+        .heading p {
+            color: #687386;
+            margin-top: 7px;
+        }
+
+        .filters {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px #0000000c;
+        }
+
+        .filters label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #d5dce7;
+            border-radius: 6px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: #4057a4;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .secondary {
+            background: #64748b;
+        }
+
+        .green {
+            background: #16865d;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .tabs button {
+            background: #dfe5f0;
+            color: #263653;
+        }
+
+        .tabs button.active {
+            background: #4057a4;
+            color: white;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0000000c;
+            border-left: 4px solid #4057a4;
+        }
+
+        .card p {
+            color: #697586;
+            font-size: 14px;
+        }
+
+        .card h2 {
+            margin-top: 12px;
+            font-size: 25px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px #0000000c;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e8edf3;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f0f3f9;
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .safe {
+            background: #d9f7e8;
+            color: #087443;
+        }
+
+        .low {
+            background: #fff0ce;
+            color: #966000;
+        }
+
+        .out {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .message {
+            padding: 14px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+            background: #e8efff;
+            color: #304b8b;
+            display: none;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #a00000;
+        }
+
+        .profit-note {
+            background: #fff7df;
+            color: #805900;
+            padding: 14px;
+            border-radius: 7px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            color: #778196;
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                display: block;
+            }
+
+            aside {
+                width: 100%;
+            }
+
+            main {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>InventoryX</h2>
+    <p>Inventory Management System | Reports Module</p>
+</header>
+
+<div class="layout">
+
+    <aside>
+        <h3>MAIN MENU</h3>
+
+        <a href="/">▦ Dashboard</a>
+        <a href="/products">▣ Products</a>
+        <a href="/suppliers">♙ Suppliers</a>
+        <a href="/purchases">⇧ Purchases</a>
+        <a href="/sales">⇩ Sales</a>
+        <a href="/reports" class="active">▤ Reports</a>
+        <a href="/stock-movements">⇄ Stock Movements</a>
+        <a href="/security">🛡 Security Scanner</a>
+    </aside>
+
+    <main>
+
+        <div class="heading">
+            <h1>Reports Dashboard</h1>
+            <p>Analyze sales, purchases, stock and estimated profit.</p>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="filters">
+            <div>
+                <label>Start Date</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div>
+                <label>End Date</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <button onclick="loadReport()">Apply Filter</button>
+            <button class="secondary" onclick="clearFilters()">Clear</button>
+        </div>
+
+        <div class="tabs">
+
+            <button class="active" data-report="sales"
+                onclick="switchReport('sales', this)">Sales Report</button>
+
+            <button data-report="purchases"
+                onclick="switchReport('purchases', this)">Purchase Report</button>
+
+            <button data-report="stock"
+                onclick="switchReport('stock', this)">Stock Report</button>
+
+            <button data-report="profit-loss"
+                onclick="switchReport('profit-loss', this)">Profit & Loss</button>
+
+        </div>
+
+        <div id="summary" class="cards"></div>
+
+        <div class="table-box">
+
+            <div class="table-header">
+                <h3 id="reportTitle">Sales Report</h3>
+
+                <button class="green" onclick="exportCSV()">
+                    Download CSV
+                </button>
+            </div>
+
+            <div id="reportTable"></div>
+
+            <div id="profitNote" class="profit-note" style="display:none"></div>
+
+        </div>
+
+    </main>
+</div>
+
+<footer>
+    © 2026 InventoryX. All Rights Reserved.
+</footer>
+
+<script>
+    let currentReport = "sales";
+    let currentRows = [];
+
+    function money(value) {
+        return "₹" + Number(value || 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function showMessage(message, isError = false) {
+        const box = document.getElementById("message");
+        box.textContent = message;
+        box.className = isError ? "message error" : "message";
+        box.style.display = "block";
+    }
+
+    function hideMessage() {
+        document.getElementById("message").style.display = "none";
+    }
+
+    function getFilterQuery() {
+        const start = document.getElementById("startDate").value;
+        const end = document.getElementById("endDate").value;
+
+        if (start && end && start > end) {
+            throw new Error("Start Date cannot be after End Date.");
+        }
+
+        const params = new URLSearchParams();
+
+        if (start) params.append("start_date", start);
+        if (end) params.append("end_date", end);
+
+        const query = params.toString();
+
+        return query ? "?" + query : "";
+    }
+
+    async function switchReport(report, button) {
+        currentReport = report;
+
+        document.querySelectorAll(".tabs button").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        await loadReport();
+    }
+
+    async function loadReport() {
+        hideMessage();
+
+        try {
+            const query = getFilterQuery();
+
+            if (currentReport === "stock" &&
+                (document.getElementById("startDate").value ||
+                 document.getElementById("endDate").value)) {
+
+                showMessage("Date filters apply only to Sales, Purchases and Profit & Loss reports.");
+
+                document.getElementById("summary").innerHTML = "";
+                document.getElementById("reportTable").innerHTML = "";
+                document.getElementById("profitNote").style.display = "none";
+
+                return;
+            }
+
+            const response = await fetch(
+                "/api/reports/" + currentReport +
+                (currentReport === "stock" ? "" : query)
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Unable to load report.");
+            }
+
+            if (currentReport === "sales") {
+                renderSales(data);
+            } else if (currentReport === "purchases") {
+                renderPurchases(data);
+            } else if (currentReport === "stock") {
+                renderStock(data);
+            } else {
+                renderProfitLoss(data);
+            }
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    function renderCards(items) {
+        document.getElementById("summary").innerHTML =
+            items.map(item => `
+                <div class="card">
+                    <p>${escapeHTML(item.label)}</p>
+                    <h2>${escapeHTML(item.value)}</h2>
+                </div>
+            `).join("");
+    }
+
+    function renderSales(data) {
+        document.getElementById("reportTitle").textContent = "Sales Report";
+        document.getElementById("profitNote").style.display = "none";
+
+        const s = data.summary || {};
+
+        renderCards([
+            {label: "Total Transactions", value: s.total_transactions || 0},
+            {label: "Quantity Sold", value: s.total_quantity || 0},
+            {label: "Total Revenue", value: money(s.total_revenue)}
+        ]);
+
+        currentRows = data.sales || [];
+
+        document.getElementById("reportTable").innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Total Amount</th>
+                        <th>Sale Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${currentRows.length ? currentRows.map(row => `
+                        <tr>
+                            <td>${escapeHTML(row.id)}</td>
+                            <td>${escapeHTML(row.product_name)}</td>
+                            <td>${escapeHTML(row.quantity)}</td>
+                            <td>${money(row.total_amount)}</td>
+                            <td>${escapeHTML(row.sale_date)}</td>
+                        </tr>
+                    `).join("") : `<tr><td colspan="5">No sales records found.</td></tr>`}
+                </tbody>
+            </table>
+        `;
+    }
+
+    function renderPurchases(data) {
+        document.getElementById("reportTitle").textContent = "Purchase Report";
+        document.getElementById("profitNote").style.display = "none";
+
+        const s = data.summary || {};
+
+        renderCards([
+            {label: "Total Transactions", value: s.total_transactions || 0},
+            {label: "Quantity Purchased", value: s.total_quantity || 0},
+            {label: "Total Expenses", value: money(s.total_expenses)}
+        ]);
+
+        currentRows = data.purchases || [];
+
+        document.getElementById("reportTable").innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Supplier</th>
+                        <th>Quantity</th>
+                        <th>Amount</th>
+                        <th>Purchase Date</th>
+                        <th>Expiry Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${currentRows.length ? currentRows.map(row => `
+                        <tr>
+                            <td>${escapeHTML(row.id)}</td>
+                            <td>${escapeHTML(row.product_name)}</td>
+                            <td>${escapeHTML(row.supplier_name)}</td>
+                            <td>${escapeHTML(row.quantity)}</td>
+                            <td>${money(row.total_amount)}</td>
+                            <td>${escapeHTML(row.purchase_date)}</td>
+                            <td>${escapeHTML(row.expiry_date || "N/A")}</td>
+                        </tr>
+                    `).join("") : `<tr><td colspan="7">No purchase records found.</td></tr>`}
+                </tbody>
+            </table>
+        `;
+    }
+
+    function renderStock(data) {
+        document.getElementById("reportTitle").textContent = "Stock Report";
+        document.getElementById("profitNote").style.display = "none";
+
+        const s = data.summary || {};
+
+        renderCards([
+            {label: "Total Products", value: s.total_products || 0},
+            {label: "Available Stock", value: s.total_stock || 0},
+            {label: "Stock Value", value: money(s.stock_value)},
+            {label: "Low Stock Products", value: s.low_stock_products || 0}
+        ]);
+
+        currentRows = data.products || [];
+
+        document.getElementById("reportTable").innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Category</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${currentRows.length ? currentRows.map(row => {
+                        let cls = row.stock_status === "IN STOCK"
+                            ? "safe"
+                            : row.stock_status === "LOW STOCK"
+                            ? "low" : "out";
+
+                        return `
+                            <tr>
+                                <td>${escapeHTML(row.product_name)}</td>
+                                <td>${escapeHTML(row.sku)}</td>
+                                <td>${escapeHTML(row.category)}</td>
+                                <td>${money(row.purchase_price)}</td>
+                                <td>${money(row.selling_price)}</td>
+                                <td>${escapeHTML(row.quantity)}</td>
+                                <td><span class="status ${cls}">
+                                    ${escapeHTML(row.stock_status)}
+                                </span></td>
+                            </tr>
+                        `;
+                    }).join("") : `<tr><td colspan="7">No products found.</td></tr>`}
+                </tbody>
+            </table>
+        `;
+    }
+
+    function renderProfitLoss(data) {
+        document.getElementById("reportTitle").textContent = "Profit & Loss Report";
+
+        renderCards([
+            {label: "Total Revenue", value: money(data.total_revenue)},
+            {label: "Estimated Cost", value: money(data.estimated_cost)},
+            {label: "Estimated Profit", value: money(data.estimated_profit)}
+        ]);
+
+        currentRows = [{
+            total_revenue: data.total_revenue,
+            estimated_cost: data.estimated_cost,
+            estimated_profit: data.estimated_profit
+        }];
+
+        document.getElementById("reportTable").innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Total Revenue</th>
+                        <th>Estimated Cost</th>
+                        <th>Estimated Profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>${money(data.total_revenue)}</td>
+                        <td>${money(data.estimated_cost)}</td>
+                        <td>${money(data.estimated_profit)}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+
+        const note = document.getElementById("profitNote");
+        note.textContent = data.note || "Estimated profit summary.";
+        note.style.display = "block";
+    }
+
+    function exportCSV() {
+        if (!currentRows.length) {
+            showMessage("No records available to export.", true);
+            return;
+        }
+
+        let headers = Object.keys(currentRows[0]);
+
+        const csv = [
+            headers.join(","),
+            ...currentRows.map(row =>
+                headers.map(key =>
+                    '"' + String(row[key] ?? "").replace(/"/g, '""') + '"'
+                ).join(",")
+            )
+        ].join("\n");
+
+        const blob = new Blob(["\uFEFF" + csv], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "InventoryX_" + currentReport + "_Report.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    function clearFilters() {
+        document.getElementById("startDate").value = "";
+        document.getElementById("endDate").value = "";
+        loadReport();
+    }
+
+    document.getElementById("profitNote").style.display = "none";
+
+    loadReport();
+</script>
+
+</body>
+</html>
+```

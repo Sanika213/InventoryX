@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suppliers | InventoryX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .supplier-container { padding: 25px; }
+        .supplier-form, .supplier-table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+        .supplier-form h2, .supplier-table-card h2 {
+            margin-bottom: 18px;
+            color: #292344;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group label { font-weight: 600; font-size: 14px; }
+        .form-group input, .form-group textarea {
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #7055d8;
+        }
+        .full-width { grid-column: 1 / -1; }
+        .form-actions { margin-top: 18px; display: flex; gap: 10px; }
+        .btn {
+            border: none;
+            padding: 10px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-primary { background: #7055d8; color: white; }
+        .btn-secondary { background: #e9e7f2; color: #292344; }
+        .btn-edit { background: #e8f1ff; color: #2563a8; }
+        .btn-delete { background: #ffe8e8; color: #c62828; }
+        .table-responsive { overflow-x: auto; }
+        .supplier-table { width: 100%; border-collapse: collapse; }
+        .supplier-table th, .supplier-table td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 14px;
+        }
+        .supplier-table th { background: #f7f6fb; color: #39334f; }
+        .supplier-table td button { margin: 2px; }
+        .search-box {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            width: 250px;
+            max-width: 100%;
+            margin-bottom: 15px;
+        }
+        .message { margin-bottom: 15px; font-weight: 600; }
+        .success { color: #16803c; }
+        .error { color: #c62828; }
+        .empty-row { text-align: center !important; color: #777; }
+
+        @media(max-width: 700px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: auto; }
+            .supplier-container { padding: 14px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">Inventory<span>X</span></div>
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <a href="/">▦ Dashboard</a>
+            <a href="/products">▣ Products</a>
+            <a href="/suppliers" class="active">♙ Suppliers</a>
+            <a href="/purchases">⇧ Purchases</a>
+            <a href="/sales">⇩ Sales</a>
+            <a href="/reports">▤ Reports</a>
+            <a href="/stock-movements">⇄ Stock Movements</a>
+            <a href="/security">🛡 Security Scanner</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Inventory Management</p>
+            <small>Version 1.0</small>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <h2>Suppliers Management</h2>
+            <div class="admin-profile">InventoryX Admin</div>
+        </header>
+
+        <section class="supplier-container">
+
+            <div id="message" class="message"></div>
+
+            <!-- ADD / EDIT SUPPLIER FORM -->
+            <div class="supplier-form">
+                <h2 id="formTitle">Add New Supplier</h2>
+
+                <form id="supplierForm">
+                    <input type="hidden" id="supplierId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="supplierName">Supplier Name *</label>
+                            <input type="text" id="supplierName"
+                                   placeholder="Enter supplier name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone"
+                                   placeholder="Enter phone number">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email"
+                                   placeholder="Enter email address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Address</label>
+                            <textarea id="address" rows="2"
+                                      placeholder="Enter supplier address"></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            Add Supplier
+                        </button>
+
+                        <button type="button" class="btn btn-secondary"
+                                onclick="resetForm()">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SUPPLIER TABLE -->
+            <div class="supplier-table-card">
+                <h2>Supplier List</h2>
+
+                <input type="text" id="searchInput" class="search-box"
+                       placeholder="Search suppliers..."
+                       oninput="filterSuppliers()">
+
+                <div class="table-responsive">
+                    <table class="supplier-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Supplier Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="supplierTableBody">
+                            <tr>
+                                <td colspan="6" class="empty-row">
+                                    Loading suppliers...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script>
+let suppliers = [];
+
+function showMessage(message, type = "success") {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message " + type;
+
+    setTimeout(() => {
+        box.textContent = "";
+        box.className = "message";
+    }, 4000);
+}
+
+async function loadSuppliers() {
+    const tbody = document.getElementById("supplierTableBody");
+
+    try {
+        const response = await fetch("/api/suppliers/");
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load suppliers");
+        }
+
+        suppliers = data.suppliers || [];
+        renderSuppliers(suppliers);
+
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-row">
+            ${escapeHTML(error.message)}</td></tr>`;
+
+        showMessage(error.message, "error");
+    }
+}
+
+function renderSuppliers(list) {
+    const tbody = document.getElementById("supplierTableBody");
+
+    if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-row">
+            No suppliers found.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = list.map(supplier => {
+        const id = Number(supplier.id ?? supplier.supplier_id);
+
+        return `
+            <tr>
+                <td>${escapeHTML(id)}</td>
+                <td>${escapeHTML(supplier.supplier_name)}</td>
+                <td>${escapeHTML(supplier.phone || "-")}</td>
+                <td>${escapeHTML(supplier.email || "-")}</td>
+                <td>${escapeHTML(supplier.address || "-")}</td>
+                <td>
+                    <button class="btn btn-edit"
+                        onclick="editSupplier(${id})">Edit</button>
+
+                    <button class="btn btn-delete"
+                        onclick="deleteSupplier(${id})">Delete</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+document.getElementById("supplierForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("supplierId").value;
+
+    const supplierData = {
+        supplier_name: document.getElementById("supplierName").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        address: document.getElementById("address").value.trim()
+    };
+
+    if (!supplierData.supplier_name) {
+        showMessage("Supplier name is required.", "error");
+        return;
+    }
+
+    const url = id ? `/api/suppliers/${id}` : "/api/suppliers/";
+    const method = id ? "PUT" : "POST";
+
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(supplierData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Operation failed");
+        }
+
+        showMessage(id ? "Supplier updated successfully!" :
+                          "Supplier added successfully!");
+
+        resetForm();
+        await loadSuppliers();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+});
+
+function editSupplier(id) {
+    const supplier = suppliers.find(item =>
+        Number(item.id ?? item.supplier_id) === Number(id)
+    );
+
+    if (!supplier) {
+        showMessage("Supplier not found.", "error");
+        return;
+    }
+
+    document.getElementById("supplierId").value = id;
+    document.getElementById("supplierName").value = supplier.supplier_name || "";
+    document.getElementById("phone").value = supplier.phone || "";
+    document.getElementById("email").value = supplier.email || "";
+    document.getElementById("address").value = supplier.address || "";
+
+    document.getElementById("formTitle").textContent = "Edit Supplier";
+    document.getElementById("submitBtn").textContent = "Update Supplier";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteSupplier(id) {
+    if (!confirm("Are you sure you want to delete this supplier?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/suppliers/${id}`, {
+            method: "DELETE"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to delete supplier");
+        }
+
+        showMessage("Supplier deleted successfully!");
+        await loadSuppliers();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+function filterSuppliers() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+
+    const filtered = suppliers.filter(supplier =>
+        [
+            supplier.supplier_name,
+            supplier.phone,
+            supplier.email,
+            supplier.address
+        ].some(value => String(value || "").toLowerCase().includes(query))
+    );
+
+    renderSuppliers(filtered);
+}
+
+function resetForm() {
+    document.getElementById("supplierForm").reset();
+    document.getElementById("supplierId").value = "";
+    document.getElementById("formTitle").textContent = "Add New Supplier";
+    document.getElementById("submitBtn").textContent = "Add Supplier";
+}
+
+loadSuppliers();
+</script>
+
+</body>
+</html>

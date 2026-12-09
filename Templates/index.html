@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InventoryX | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Chart.js Loading Test -->
+    <script>
+        window.addEventListener("load", function () {
+            console.log("Chart.js Status:", typeof Chart);
+
+            if (typeof Chart === "undefined") {
+                alert("Chart.js not loaded! Please check internet connection.");
+            } else {
+                console.log("Chart.js loaded successfully!");
+            }
+        });
+    </script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">Inventory<span>X</span></div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="active">▦ Dashboard</a>
+            <a href="/products">▣ Products</a>
+            <a href="/suppliers">♙ Suppliers</a>
+            <a href="/purchases">⇧ Purchases</a>
+            <a href="/sales">⇩ Sales</a>
+            <a href="/reports">▤ Reports</a>
+            <a href="/stock-movements">⇄ Stock Movements</a>
+            <a href="/security">🛡 Security Scanner</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Inventory Management</p>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to InventoryX Management System</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <span>Admin</span>
+            </div>
+
+        </header>
+
+        <!-- MAIN STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">▣</div>
+                <p>Total Products</p>
+                <h2 id="totalProducts">0</h2>
+                <small>Products in inventory</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">♙</div>
+                <p>Total Suppliers</p>
+                <h2 id="totalSuppliers">0</h2>
+                <small>Registered suppliers</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">▤</div>
+                <p>Available Stock</p>
+                <h2 id="availableStock">0</h2>
+                <small>Total stock quantity</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">⚠</div>
+                <p>Low Stock Products</p>
+                <h2 id="lowStock">0</h2>
+                <small>Products need attention</small>
+            </div>
+
+        </section>
+
+        <!-- PURCHASE AND SALES -->
+        <section class="stats-grid secondary-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">⇧</div>
+                <p>Total Purchases</p>
+                <h2 id="totalPurchases">0</h2>
+                <small id="purchaseAmount">Amount: ₹0</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">⇩</div>
+                <p>Total Sales</p>
+                <h2 id="totalSales">0</h2>
+                <small id="salesAmount">Amount: ₹0</small>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+        <section class="charts-grid">
+
+            <div class="panel chart-panel">
+
+                <div class="panel-header">
+                    <h3>Sales & Purchase Overview</h3>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="overviewChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel chart-panel">
+
+                <div class="panel-header">
+                    <h3>Inventory Overview</h3>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- LOW STOCK ALERTS -->
+        <section class="panel alert-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Low Stock Alerts</h3>
+                    <p>Products that need restocking</p>
+                </div>
+
+                <span class="alert-badge">
+                    Attention Required
+                </span>
+
+            </div>
+
+            <div id="lowStockList">
+                <p class="loading">Loading stock alerts...</p>
+            </div>
+
+        </section>
+
+        <!-- AUTOMATIC EXPIRY NOTIFICATION -->
+        <div id="expiryNotification"
+             class="expiry-notification"
+             role="status"
+             aria-live="polite">
+
+            <p class="loading">
+                Loading expiry notifications...
+            </p>
+
+        </div>
+
+        <!-- EXPIRY DATE ALERTS -->
+        <section class="panel alert-panel expiry-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Expiry Date Alerts</h3>
+                    <p>Track expired and upcoming product expiry dates</p>
+                </div>
+
+                <span class="alert-badge">
+                    Expiry Tracking
+                </span>
+
+            </div>
+
+            <!-- EXPIRY SUMMARY -->
+            <div id="expirySummary">
+                <p class="loading">Loading expiry summary...</p>
+            </div>
+
+            <!-- EXPIRY DETAILS -->
+            <div id="expiryAlertList">
+                <p class="loading">Loading expiry details...</p>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            © 2026 InventoryX. All Rights Reserved.
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Dashboard JavaScript -->
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

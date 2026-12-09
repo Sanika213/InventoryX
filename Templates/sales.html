@@ -1,0 +1,336 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales | InventoryX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .page-content { padding: 30px; width: 100%; }
+        .sales-card {
+            background: white; padding: 24px; border-radius: 12px;
+            margin-bottom: 25px; box-shadow: 0 2px 10px #0000000d;
+        }
+        .sales-form {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .sales-form label { display: block; margin-bottom: 7px; font-weight: 600; }
+        .sales-form input, .sales-form select {
+            width: 100%; padding: 11px; border: 1px solid #ddd;
+            border-radius: 7px; background: white;
+        }
+        .sales-form button, .action-btn {
+            padding: 10px 16px; border: 0; border-radius: 6px;
+            cursor: pointer; color: white; background: #5145cd;
+        }
+        .sales-form button { align-self: end; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        th, td { padding: 13px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f5f4fb; }
+        .edit-btn { background: #e99a24; margin-right: 5px; }
+        .delete-btn { background: #dc3545; }
+        .message { margin: 12px 0; font-weight: 600; }
+        .stock-info { color: #5145cd; font-weight: 600; margin-top: 7px; }
+
+        @media(max-width: 800px) {
+            .sales-form { grid-template-columns: 1fr; }
+            .page-content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <h2>InventoryX</h2>
+        <p>MAIN MENU</p>
+
+        <nav>
+            <a href="/">▦ Dashboard</a>
+            <a href="/products">▣ Products</a>
+            <a href="/suppliers">♙ Suppliers</a>
+            <a href="/purchases">⇧ Purchases</a>
+            <a href="/sales" class="active">⇩ Sales</a>
+            <a href="/reports">▤ Reports</a>
+            <a href="/stock-movements">⇄ Stock Movements</a>
+            <a href="/security">🛡 Security Scanner</a>
+        </nav>
+    </aside>
+
+    <main class="page-content">
+
+        <h1>Sales Management</h1>
+        <p>Manage sales and track stock deductions.</p>
+
+        <section class="sales-card">
+            <h2 id="formTitle">Add New Sale</h2>
+
+            <form id="salesForm" class="sales-form">
+
+                <div>
+                    <label>Product</label>
+                    <select id="product_id" required>
+                        <option value="">Select Product</option>
+                    </select>
+                    <div id="stockInfo" class="stock-info"></div>
+                </div>
+
+                <div>
+                    <label>Quantity</label>
+                    <input type="number" id="quantity" min="1" required>
+                </div>
+
+                <div>
+                    <label>Total Amount (₹)</label>
+                    <input type="number" id="total_amount" min="0.01" step="0.01" required>
+                </div>
+
+                <button type="submit" id="submitBtn">Add Sale</button>
+
+            </form>
+
+            <p id="message" class="message"></p>
+        </section>
+
+        <section class="sales-card">
+            <h2>Sales History</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Total Amount</th>
+                            <th>Sale Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="salesTable">
+                        <tr>
+                            <td colspan="6">Loading sales...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+const API = "/api/sales/";
+
+let editingId = null;
+let sales = [];
+let products = [];
+
+async function loadProducts() {
+    try {
+        const response = await fetch("/api/products/");
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load products");
+        }
+
+        products = data.products || [];
+
+        document.getElementById("product_id").innerHTML =
+            '<option value="">Select Product</option>' +
+            products.map(p =>
+                `<option value="${p.id}">${escapeHTML(p.product_name)} (Stock: ${p.quantity})</option>`
+            ).join("");
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+document.getElementById("product_id").addEventListener("change", function() {
+    const product = products.find(p => p.id === Number(this.value));
+
+    document.getElementById("stockInfo").textContent =
+        product ? `Available Stock: ${product.quantity}` : "";
+});
+
+async function loadSales() {
+    const tbody = document.getElementById("salesTable");
+
+    try {
+        const response = await fetch(API);
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load sales");
+        }
+
+        sales = data.sales || [];
+
+        if (sales.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6">No sales found.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = sales.map(s => `
+            <tr>
+                <td>${s.id}</td>
+                <td>${escapeHTML(s.product_name)}</td>
+                <td>${s.quantity}</td>
+                <td>₹${Number(s.total_amount).toFixed(2)}</td>
+                <td>${formatDate(s.sale_date)}</td>
+                <td>
+                    <button class="action-btn edit-btn" onclick="editSale(${s.id})">Edit</button>
+                    <button class="action-btn delete-btn" onclick="deleteSale(${s.id})">Delete</button>
+                </td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6">${escapeHTML(error.message)}</td></tr>`;
+    }
+}
+
+document.getElementById("salesForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const payload = {
+        product_id: Number(document.getElementById("product_id").value),
+        quantity: Number(document.getElementById("quantity").value),
+        total_amount: Number(document.getElementById("total_amount").value)
+    };
+
+    const product = products.find(p => p.id === payload.product_id);
+
+    if (!product) {
+        showMessage("Please select a product.", true);
+        return;
+    }
+
+    if (payload.quantity > product.quantity && !editingId) {
+        showMessage(`Insufficient stock. Available stock: ${product.quantity}`, true);
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            editingId ? API + editingId : API,
+            {
+                method: editingId ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Sale operation failed");
+        }
+
+        showMessage(data.message || "Sale saved successfully.");
+
+        resetForm();
+
+        await Promise.all([loadProducts(), loadSales()]);
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+async function editSale(id) {
+    try {
+        const response = await fetch(API + id);
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load sale");
+        }
+
+        const s = data.sale;
+
+        editingId = id;
+
+        document.getElementById("product_id").value = s.product_id;
+        document.getElementById("quantity").value = s.quantity;
+        document.getElementById("total_amount").value = s.total_amount;
+
+        document.getElementById("product_id").dispatchEvent(new Event("change"));
+
+        document.getElementById("formTitle").textContent = "Edit Sale";
+        document.getElementById("submitBtn").textContent = "Update Sale";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+async function deleteSale(id) {
+    if (!confirm("Are you sure you want to delete this sale? Stock will be restored.")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(API + id, { method: "DELETE" });
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to delete sale");
+        }
+
+        showMessage(data.message || "Sale deleted successfully.");
+
+        await Promise.all([loadProducts(), loadSales()]);
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+function resetForm() {
+    document.getElementById("salesForm").reset();
+
+    editingId = null;
+
+    document.getElementById("formTitle").textContent = "Add New Sale";
+    document.getElementById("submitBtn").textContent = "Add Sale";
+    document.getElementById("stockInfo").textContent = "";
+}
+
+function showMessage(message, isError = false) {
+    const el = document.getElementById("message");
+
+    el.textContent = message;
+    el.style.color = isError ? "#dc3545" : "#198754";
+}
+
+function formatDate(value) {
+    if (!value) return "-";
+    return String(value).slice(0, 16);
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+loadProducts().then(loadSales);
+</script>
+
+</body>
+</html>
+```

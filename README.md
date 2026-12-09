@@ -16,31 +16,45 @@ A Full Stack Inventory Management System built using Python Flask and MySQL to m
 
 ## 🛠️ Technologies Used
 
-**Backend:** Python, Flask
+- Python
+- Flask
+- MySQL
+- HTML
+- CSS
+- JavaScript
+- Git and GitHub
 
-**Frontend:** HTML, CSS, JavaScript
+## 📸 Project Screenshots
 
-**Database:** MySQL
+### 1. Dashboard
+![Dashboard](Screenshots/dashboard.png)
 
-**Tools:** VS Code, Git, GitHub, PowerShell
+### 2. Products Management
+![Products](Screenshots/products.png)
+
+### 3. Suppliers Management
+![Suppliers](Screenshots/supplier.png)
+
+### 4. Purchases Management
+![Purchases](Screenshots/purchases.png)
+
+### 5. Sales Management
+![Sales](Screenshots/sales.png)
+
+### 6. Reports
+![Reports](Screenshots/reports.png)
+
+### 7. Stock Movements
+![Stock Movements](Screenshots/stock_movements.png)
+
+### 8. Security Scanner
+![Security Scanner](Screenshots/security_scanner.png)
 
 ## 📁 Project Structure
 
 ```text
 InventoryX/
-│
 ├── Backend/
-│   ├── app.py
-│   ├── database.py
-│   ├── dashboard.py
-│   ├── products.py
-│   ├── suppliers.py
-│   ├── purchases.py
-│   ├── sales.py
-│   ├── stock_movements.py
-│   ├── reports.py
-│   └── security_scanner.py
-│
 ├── Templates/
 ├── Static/
 ├── Database/
@@ -48,6 +62,7 @@ InventoryX/
 ├── Tests/
 ├── Screenshots/
 ├── requirements.txt
+├── README.md
 └── .gitignore
 ```
 
@@ -68,8 +83,6 @@ python -m venv venv
 
 ### 3. Activate the virtual environment
 
-Windows PowerShell:
-
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
@@ -84,7 +97,7 @@ pip install -r requirements.txt
 
 - Install and start MySQL.
 - Create the database `inventoryx_db`.
-- Configure your database credentials in the `.env` file according to the backend database configuration.
+- Configure database credentials in your `.env` file according to the backend configuration.
 
 ### 6. Run the application
 
@@ -92,29 +105,18 @@ pip install -r requirements.txt
 python Backend/app.py
 ```
 
-Open your browser:
+Open in your browser:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## 📸 Screenshots
-
-Screenshots of the application are available in the `Screenshots/` folder.
-
-- Dashboard
-- Products
-- Suppliers
-- Purchases
-- Sales
-- Reports
-
 ## 👩‍💻 Developer
 
 **Sanika Nitin Kamble**
 
-- GitHub: https://github.com/Sanika213
-- Project: https://github.com/Sanika213/InventoryX
+- GitHub: [Sanika213](https://github.com/Sanika213)
+- Project Repository: [InventoryX](https://github.com/Sanika213/InventoryX)
 
 ---
 
